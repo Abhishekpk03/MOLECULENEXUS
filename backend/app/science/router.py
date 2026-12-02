@@ -19,13 +19,31 @@ def order_eligible(candidates: list[dict]) -> list[dict]:
         comparison = validation.get("comparison_key")
         model_metrics = validation.get("metrics")
         fold = model_metrics.get("validation") if isinstance(model_metrics, dict) else None
-        rmse = fold.get("rmse") if isinstance(fold, dict) else None
-        if isinstance(comparison, str) and comparison and isinstance(rmse, (int, float)) and math.isfinite(rmse) and rmse >= 0:
-            cohorts.setdefault((comparison, str(validation.get("unit"))), []).append(index)
-    for indexes in cohorts.values():
-        qualified = sorted((ordered[index] for index in indexes),
-                           key=lambda candidate: (candidate["validation"]["metrics"]["validation"]["rmse"],
-                                                  candidate["uncertainty"] if candidate["uncertainty"] is not None else float("inf")))
+        if not isinstance(comparison, str) or not comparison or not isinstance(fold, dict):
+            continue
+        rmse = fold.get("rmse")
+        roc_auc = fold.get("roc_auc")
+        if isinstance(rmse, (int, float)) and math.isfinite(rmse) and rmse >= 0:
+            cohorts.setdefault((comparison, str(validation.get("unit")), "regression"), []).append(index)
+        elif isinstance(roc_auc, (int, float)) and math.isfinite(roc_auc):
+            cohorts.setdefault((comparison, str(validation.get("unit")), "classification"), []).append(index)
+    for (_, _, kind), indexes in cohorts.items():
+        if kind == "classification":
+            qualified = sorted(
+                (ordered[index] for index in indexes),
+                key=lambda c: (
+                    -c["validation"]["metrics"]["validation"]["roc_auc"],
+                    c["validation"]["metrics"]["validation"].get("brier_score") or 1.0,
+                ),
+            )
+        else:
+            qualified = sorted(
+                (ordered[index] for index in indexes),
+                key=lambda candidate: (
+                    candidate["validation"]["metrics"]["validation"]["rmse"],
+                    candidate["uncertainty"] if candidate["uncertainty"] is not None else float("inf"),
+                ),
+            )
         for index, candidate in zip(indexes, qualified):
             ordered[index] = candidate
     return ordered

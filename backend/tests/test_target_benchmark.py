@@ -3,8 +3,18 @@ import json
 
 import httpx
 
-from app.science.baselines import FEATURES, QualificationCriteria, estimate, fit, protein_sequence_features, qualify_metrics
+from app.science.baselines import (
+    FEATURES,
+    QualificationCriteria,
+    estimate,
+    feature_attributions,
+    fit,
+    protein_sequence_features,
+    qualify_metrics,
+)
 from app.science.chembl import curate_target_activities
+from app.science.public_datasets import fetch_public_preset, list_public_presets
+from app.science.router import order_eligible
 
 
 def _mock_chembl_client():
@@ -100,3 +110,61 @@ def test_morgan_ridge_and_neural_mlp_and_protein_features():
     feats = protein_sequence_features("MKLLVAVVAAAFVAAQ" * 10)
     assert len(feats) == 24
     assert abs(sum(feats[:20]) - 1.0) < 1e-6
+
+
+def test_binary_classification_metrics_attributions_and_router_sorting():
+    def clf_rows(start, count):
+        rows = []
+        for idx in range(start, start + count):
+            y = 1.0 if idx % 2 == 0 else 0.0
+            base = 2.5 if y == 1.0 else -2.5
+            rows.append({
+                "x": [base + (idx % 3) * 0.2] * len(FEATURES),
+                "fp": f"{(0xAA00 + idx) if y == 1.0 else (0x0055 + idx):x}",
+                "y": y,
+            })
+        return rows
+
+    partitions = {
+        "train": clf_rows(0, 24),
+        "validation": clf_rows(24, 8),
+        "calibration": clf_rows(32, 10),
+        "test": clf_rows(42, 8),
+    }
+    for method in ("logistic_ridge", "morgan_logistic", "morgan_knn_clf", "neural_mlp_clf"):
+        artifact, scores = fit(method, partitions)
+        assert artifact["task_type"] == "classification"
+        test_m = scores["test"]
+        assert 0.0 <= test_m["accuracy"] <= 1.0
+        assert 0.0 <= test_m["roc_auc"] <= 1.0
+        assert 0.0 <= test_m["pr_auc"] <= 1.0
+        assert 0.0 <= test_m["brier_score"] <= 1.0
+        assert set(test_m["confusion_matrix"]) == {"tp", "fp", "tn", "fn"}
+        if method in {"logistic_ridge", "morgan_logistic"}:
+            attr = feature_attributions(artifact, partitions["test"][0])
+            assert len(attr) == 5
+        qual = qualify_metrics(scores, task_type="classification")
+        assert qual["task_type"] == "classification"
+
+    ordered = order_eligible([
+        {"compatible": True, "runtime_seconds": 1.0, "cost_usd": 0.0, "name": "weak", "version": "1",
+         "uncertainty": None, "validation": {"comparison_key": "k", "unit": "probability",
+                                             "metrics": {"validation": {"roc_auc": 0.62, "brier_score": 0.22}}}},
+        {"compatible": True, "runtime_seconds": 1.0, "cost_usd": 0.0, "name": "strong", "version": "2",
+         "uncertainty": None, "validation": {"comparison_key": "k", "unit": "probability",
+                                             "metrics": {"validation": {"roc_auc": 0.91, "brier_score": 0.10}}}},
+    ])
+    assert ordered[0]["name"] == "strong"
+
+
+def test_public_moleculenet_presets():
+    presets = list_public_presets()
+    assert {item["id"] for item in presets} >= {"esol", "bbbp", "bace", "clintox", "tox21", "hiv"}
+    csv_text = "name,p_np,smiles\ncmp1,1,CCO\ncmp2,0,c1ccccc1\ncmp3,bad,CCC\n"
+    client = httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(200, text=csv_text)))
+    data, digest, meta = fetch_public_preset("bbbp", client=client)
+    assert len(digest) == 64
+    assert meta["record_count"] == 2
+    lines = data.decode("utf-8").strip().splitlines()
+    assert len(lines) == 3
+    assert "bbbp,1,probability" in lines[1]

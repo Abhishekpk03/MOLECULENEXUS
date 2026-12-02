@@ -35,6 +35,7 @@ export function DatasetsPage() {
   const [selected, setSelected] = useState("");
   const session = useResource<Session>("/auth/me");
   const canManage = session.data?.permissions.includes("models");
+  const presets = useResource<{ items: { id: string; name: string; service: string; task_type: string; property: string; unit: string }[] }>("/datasets/public-presets");
   const training = useResource<PageResult<Job>>(`/jobs${queryString({ project_id: projectId, kind: "train_baselines" })}`, { enabled: Boolean(projectId), pollInterval: 3500 });
   const action = useAction();
   const release = releases.data?.items.find(item => item.id === selected) || releases.data?.items[0];
@@ -105,17 +106,18 @@ export function DatasetsPage() {
                       <Button disabled={action.busy} variant="secondary">Derive release</Button>
                     </form>
                   </details>
-                  <details><summary>Train two local baselines</summary>
+                  <details><summary>Train local baseline models</summary>
                     <form className="research-form mt-3" key={release.id} onSubmit={event => {
                       event.preventDefault();
                       const fields = new FormData(event.currentTarget);
                       const endpoint = artifact.quality.endpoints[Number(fields.get("endpoint"))];
                       if (!endpoint) return;
                       void action.run(() => mutate("/jobs", { project_id: projectId, kind: "train_baselines", target_id: artifact.processing.target_id,
-                        parameters: { dataset_id: release.id, service: fields.get("service"), property: endpoint.property, unit: endpoint.unit } }), "Training queued.");
+                        parameters: { dataset_id: release.id, service: fields.get("service"), property: endpoint.property, unit: endpoint.unit, task_type: fields.get("task_type") } }), "Training queued.");
                     }}>
-                      <p className="muted">Fit descriptor ridge regression and Morgan-neighbor regression. Training uses eligible measured observations with disjoint validation, calibration and test partitions.</p>
+                      <p className="muted">Fits up to 4 pure-NumPy regression or binary classification models with split-conformal calibration and held-out qualification checks.</p>
                       <label>Service<select name="service">{["activity", "binding", "selectivity", "admet", "toxicity", "solubility", "permeability", "stability"].map(value => <option key={value}>{value}</option>)}</select></label>
+                      <label>Task type<select name="task_type"><option value="auto">Auto-detect (regression or binary classification)</option><option value="regression">Regression</option><option value="classification">Binary classification</option></select></label>
                       <label>Endpoint and unit<select name="endpoint">{artifact.quality.endpoints.map((item, index) => <option key={index} value={index}>{item.property} · {item.unit}</option>)}</select></label>
                       <Button disabled={action.busy || !artifact.split.training_ready}>Train baselines</Button>
                     </form>
@@ -126,7 +128,55 @@ export function DatasetsPage() {
           </QueryBoundary>
         </div>
       </Panel>
-      {canManage && <Panel title="Import an observation CSV">
+      {canManage && <div className="stack">
+        <Panel title="Public benchmark presets (MoleculeNet)">
+          <div className="panel-body">
+            <p className="muted text-xs" style={{ marginBottom: 12 }}>Import real public datasets with SHA-256 checksums and disjoint holdout splits.</p>
+            <div style={{ display: "grid", gap: 8 }}>
+              {(presets.data?.items || []).map(preset => (
+                <div key={preset.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "8px 10px", borderRadius: 8, border: "1px solid var(--border-hairline)" }}>
+                  <div>
+                    <strong style={{ fontSize: 12.5, display: "block" }}>{preset.name}</strong>
+                    <span className="text-xs muted">{preset.service} · {preset.task_type} · {preset.property} ({preset.unit})</span>
+                  </div>
+                  <Button variant="secondary" disabled={action.busy} onClick={() => void action.run(
+                    () => mutate<DatasetRelease>("/datasets/import-public", { project_id: projectId, preset_id: preset.id }),
+                    `Imported ${preset.name}.`, result => { setSelected(result.id); void releases.refetch(); }
+                  )}>Import</Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Panel>
+        <Panel title="Curate ChEMBL target dataset">
+          <div className="panel-body">
+            <form className="research-form" onSubmit={event => {
+              event.preventDefault();
+              const fields = new FormData(event.currentTarget);
+              const uniprot = String(fields.get("uniprot_id") || "").trim() || null;
+              const targetId = String(fields.get("target_id") || "").trim() || null;
+              void action.run(() => mutate<DatasetRelease>("/datasets/curate-chembl", {
+                project_id: projectId, target_id: targetId, uniprot_id: uniprot,
+                standard_types: [String(fields.get("standard_type") || "IC50")],
+                split_method: String(fields.get("split_method") || "temporal"),
+                max_records: Number(fields.get("max_records") || 400),
+              }), "ChEMBL target dataset curated.", result => { setSelected(result.id); void releases.refetch(); });
+            }}>
+              <label>Project target<select name="target_id" defaultValue={selection.target_id || ""}><option value="">Use UniProt accession below</option>
+                {targets.data?.items.map(item => <option key={item.id} value={item.id}>{item.symbol} ({item.uniprot_id || "no UniProt"})</option>)}</select></label>
+              <div className="research-form-grid">
+                <label>UniProt accession<input name="uniprot_id" placeholder="e.g. P00533, P04626, Q12809" /></label>
+                <label>Endpoint<select name="standard_type"><option value="IC50">IC50 (pIC50)</option><option value="Ki">Ki (pKi)</option><option value="Kd">Kd (pKd)</option></select></label>
+              </div>
+              <div className="research-form-grid">
+                <label>Split<select name="split_method"><option value="temporal">Temporal (doc year)</option><option value="identity">Identity-disjoint</option><option value="scaffold">Scaffold (Linux native RDKit)</option></select></label>
+                <label>Max records<input name="max_records" type="number" min={25} max={5000} defaultValue={400} /></label>
+              </div>
+              <Button disabled={action.busy} variant="secondary">Curate from ChEMBL</Button>
+            </form>
+          </div>
+        </Panel>
+        <Panel title="Import an observation CSV">
         <div className="panel-body">
           <form className="research-form" onSubmit={upload}>
             <div className="research-form-grid"><label>Name<input name="name" required minLength={2} maxLength={200} /></label><label>Version<input name="version" required maxLength={64} /></label></div>
@@ -141,7 +191,7 @@ export function DatasetsPage() {
             <Button disabled={action.busy}><Upload size={16} />{action.busy ? "Validating observations…" : "Import dataset"}</Button>
           </form>
         </div>
-      </Panel>}
+      </Panel></div>}
     </div>
     {canManage && <Panel title="Training runs" className="mt-5"><JobList jobs={training.data?.items || []} emptyTitle="No baseline training runs" /></Panel>}
     </ProjectRequired>

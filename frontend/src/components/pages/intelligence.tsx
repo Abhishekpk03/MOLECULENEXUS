@@ -17,6 +17,7 @@ export function ModelObservatoryPage() {
   const query = useResource<PageResult<ScientificModel> & {
     datasets: Dataset[];
   }>("/models");
+  const catalogue = useResource<{ items: { id: string; name: string; category: string; tasks: string[]; representation: string; status: string; hardware: string; license: string; notes: string }[] }>("/models/catalogue");
   const [search, setSearch] = useState(""), [status, setStatus] = useState(""), [selectedModel, setModel] = useState<ScientificModel | null>(null), [tab, setTab] = useState("models");
   const [manageOpen, setManageOpen] = useState(false), [review, setReview] = useState<{ version: ModelVersion; name: string } | null>(null);
   const session = useResource<Session>("/auth/me");
@@ -38,6 +39,8 @@ export function ModelObservatoryPage() {
 
     <Tabs active={tab} onChange={setTab} tabs={[{
       id: "models", label: "Scientific model registry", count: query.data?.total
+    }, {
+      id: "catalogue", label: "Architecture catalogue", count: catalogue.data?.items.length
     }, {
       id: "datasets", label: "Versioned datasets", count: query.data?.datasets.length
     }]} />
@@ -139,8 +142,30 @@ export function ModelObservatoryPage() {
 
         </div>
 
-      </>
-        : <div className="stack">
+      </> : tab === "catalogue" ? <div className="model-catalogue">
+        {(catalogue.data?.items || []).map(entry => (
+          <article className="model-row" key={entry.id}>
+            <div>
+              <p className="eyebrow">{entry.category}</p>
+              <h2>{entry.name}</h2>
+              <div className="model-meta">
+                <code>{entry.hardware}</code>
+                <Status value={entry.status === "local_cpu_ready" ? "connected" : "awaiting_credentials"} small />
+              </div>
+              <div className="model-properties">
+                {entry.tasks.map(t => <span key={t} className="mono">{t}</span>)}
+              </div>
+            </div>
+            <div>
+              <p>{entry.notes}</p>
+              <dl className="validation-grid">
+                <DataPair label="Representation" value={entry.representation} />
+                <DataPair label="License" value={entry.license} />
+              </dl>
+            </div>
+          </article>
+        ))}
+      </div> : <div className="stack">
 
           {query.data?.datasets.map(dataset => <Panel key={dataset.id}>
 

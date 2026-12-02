@@ -109,25 +109,41 @@ def main():
         target = target_data["target"]
         print(f"Target registered: {target['symbol']} ({args.uniprot})", flush=True)
 
-        potency_ds = request("POST", "/datasets/curate-chembl", json={
-            "project_id": project_id, "target_id": target["id"], "uniprot_id": args.uniprot,
-            "standard_types": ["IC50"], "unit": "dimensionless", "split_method": args.split_method, "max_records": args.max_records,
-        })
-        _, potency_train = run_job({"project_id": project_id, "target_id": target["id"], "kind": "train_baselines", "parameters": {
-            "dataset_id": potency_ds["id"], "service": "activity", "property": "pIC50", "unit": "dimensionless"}})
-        print(f"Potency curated ({potency_ds['record_count']} rows) and qualified.", flush=True)
+        def curate_and_train(req_body: dict, train_params: dict, target_ctx: str | None = None):
+            ds = request("POST", "/datasets/curate-chembl", json=req_body)
+            counts = ds["artifact"]["split"]["counts"]
+            enough = (ds["artifact"]["split"]["training_ready"] and counts.get("train", 0) >= 10
+                      and counts.get("validation", 0) >= 3 and counts.get("calibration", 0) >= 9 and counts.get("test", 0) >= 3)
+            if not enough and req_body.get("split_method") == "temporal":
+                print(f"Temporal split insufficient ({counts}) for {req_body.get('uniprot_id')}; retrying with identity-disjoint split.", flush=True)
+                ds = request("POST", "/datasets/curate-chembl", json={
+                    **req_body, "split_method": "identity",
+                    "version": f"identity-{ds['version']}"[:64],
+                })
+            _, trained = run_job({
+                "project_id": project_id, "target_id": target_ctx,
+                "kind": "train_baselines", "parameters": {**train_params, "dataset_id": ds["id"]},
+            })
+            return ds, trained
+
+        potency_ds, potency_train = curate_and_train(
+            {"project_id": project_id, "target_id": target["id"], "uniprot_id": args.uniprot,
+             "standard_types": ["IC50"], "unit": "dimensionless", "split_method": args.split_method, "max_records": args.max_records},
+            {"service": "activity", "property": "pIC50", "unit": "dimensionless"},
+            target["id"],
+        )
+        print(f"Potency curated ({potency_ds['record_count']} rows, {potency_ds['artifact']['split']['method']}) and qualified.", flush=True)
 
         admet_train = None
         if args.admet_uniprot.lower() != "none":
-            admet_ds = request("POST", "/datasets/curate-chembl", json={
-                "project_id": project_id, "uniprot_id": args.admet_uniprot, "standard_types": ["IC50"],
-                "property_override": "herg" if args.admet_uniprot.upper() == "Q12809" else "offtarget_pIC50",
-                "unit": "dimensionless", "split_method": args.split_method, "max_records": args.max_records,
-            })
             admet_prop = "herg" if args.admet_uniprot.upper() == "Q12809" else "offtarget_pIC50"
-            _, admet_train = run_job({"project_id": project_id, "kind": "train_baselines", "parameters": {
-                "dataset_id": admet_ds["id"], "service": "toxicity", "property": admet_prop, "unit": "dimensionless"}})
-            print(f"ADMET/off-target curated ({admet_ds['record_count']} rows) and qualified.", flush=True)
+            admet_ds, admet_train = curate_and_train(
+                {"project_id": project_id, "uniprot_id": args.admet_uniprot, "standard_types": ["IC50"],
+                 "property_override": admet_prop, "unit": "dimensionless",
+                 "split_method": args.split_method, "max_records": args.max_records},
+                {"service": "toxicity", "property": admet_prop, "unit": "dimensionless"},
+            )
+            print(f"ADMET/off-target curated ({admet_ds['record_count']} rows, {admet_ds['artifact']['split']['method']}) and qualified.", flush=True)
 
         esol_bytes, esol_hash = fetch_esol_csv()
         sol_ds = request("POST", "/datasets/import",
@@ -139,18 +155,25 @@ def main():
 
         evaluated = []
         for entry in load_molecules(args.molecules if Path(args.molecules).exists() else None, args.identifier):
-            if entry.get("smiles"):
-                mol = request("POST", "/molecules", json={"project_id": project_id, "name": entry["name"], "smiles": entry["smiles"]})
-            else:
-                hits = request("GET", "/discovery/compounds", params={"query": entry["query"], "kind": "auto"}).get("items", [])
-                if not hits:
-                    continue
-                hit = hits[0]
-                mol = request("POST", "/discovery/compounds", json={"project_id": project_id, "source": hit["source"], "identifier": hit["identifier"]})["molecule"]
-            _, act = run_job({"project_id": project_id, "target_id": target["id"], "molecule_id": mol["id"], "kind": "activity"})
-            _, sol = run_job({"project_id": project_id, "molecule_id": mol["id"], "kind": "solubility"})
-            evaluated.append({"name": mol["name"], "inchikey": mol.get("inchikey"),
-                              "activity": act["predictions"][0], "solubility": sol["predictions"][0]})
+            try:
+                if entry.get("smiles"):
+                    mol = request("POST", "/molecules", json={"project_id": project_id, "name": entry["name"], "smiles": entry["smiles"]})
+                else:
+                    hits = request("GET", "/discovery/compounds", params={"query": entry["query"], "kind": "auto"}).get("items", [])
+                    if not hits:
+                        continue
+                    hit = hits[0]
+                    mol = request("POST", "/discovery/compounds", json={"project_id": project_id, "source": hit["source"], "identifier": hit["identifier"]})["molecule"]
+                _, act = run_job({"project_id": project_id, "target_id": target["id"], "molecule_id": mol["id"], "kind": "activity"})
+                _, sol = run_job({"project_id": project_id, "molecule_id": mol["id"], "kind": "solubility"})
+                tox_pred = None
+                if admet_train:
+                    _, tox = run_job({"project_id": project_id, "molecule_id": mol["id"], "kind": "toxicity"})
+                    tox_pred = tox["predictions"][0] if tox.get("predictions") else None
+                evaluated.append({"name": mol["name"], "inchikey": mol.get("inchikey"),
+                                  "activity": act["predictions"][0], "solubility": sol["predictions"][0], "toxicity": tox_pred})
+            except RuntimeError as error:
+                print(f"Skipped {entry['name']}: {error}", flush=True)
 
         report = {
             "target": {"symbol": target["symbol"], "uniprot_id": args.uniprot},

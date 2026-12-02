@@ -17,6 +17,7 @@ from ..repository import provenance, scoped_query, serialize
 from ..schemas import StrictSchema
 from ..science.chembl import curate_target_activities
 from ..science.datasets import COLUMNS, parse_dataset
+from ..science.public_datasets import fetch_public_preset, list_public_presets
 from ..security import audit, current_user, project_access, require, resource
 from ..storage import storage
 
@@ -41,6 +42,14 @@ class ChEMBLCurationRequest(StrictSchema):
     unit: str = Field(default="dimensionless", min_length=1, max_length=64)
     split_method: Literal["temporal", "scaffold", "identity"] = "temporal"
     max_records: int = Field(default=500, ge=25, le=5000)
+
+
+class PublicPresetImportRequest(StrictSchema):
+    project_id: str
+    preset_id: Literal["esol", "bbbp", "bace", "clintox", "tox21", "hiv"]
+    target_id: str | None = None
+    split_method: Literal["identity", "scaffold"] = "identity"
+    max_rows: int | None = Field(default=None, ge=50, le=4900)
 
 
 class DatasetReleaseRequest(StrictSchema):
@@ -106,6 +115,25 @@ def curate_chembl_dataset(body: ChEMBLCurationRequest, user: User = Depends(requ
         db, user, body.project_id, dataset_name, dataset_version,
         meta["source_url"], meta["license"], body.target_id,
         f"{meta['target_chembl_id'].lower()}-activities.csv", content, records, quality, split,
+    )
+
+
+@router.get("/datasets/public-presets")
+def public_dataset_presets(user: User = Depends(current_user)):
+    return {"items": list_public_presets()}
+
+
+@router.post("/datasets/import-public", status_code=201)
+async def import_public_preset(body: PublicPresetImportRequest, user: User = Depends(require("models")), db: Session = Depends(get_db)):
+    project_access(db, user, body.project_id)
+    if body.target_id and resource(db, Target, body.target_id, user).project_id != body.project_id:
+        raise HTTPException(422, "The dataset target must belong to this project.")
+    content, digest, meta = await run_in_threadpool(fetch_public_preset, body.preset_id, max_rows=body.max_rows)
+    records, quality, split = await run_in_threadpool(parse_dataset, content, body.split_method)
+    return persist_release(
+        db, user, body.project_id, meta["name"], f"{body.preset_id}-{digest[:12]}",
+        meta["source_url"], meta["license"], body.target_id,
+        f"{body.preset_id}.csv", content, records, quality, split,
     )
 
 

@@ -69,6 +69,45 @@ def models(user: User = Depends(current_user), db: Session = Depends(get_db)):
     return {"items": items, "total": len(items), "datasets": [serialize(dataset) for dataset in db.scalars(scoped_query(db, Dataset, user))]}
 
 
+MODEL_CATALOGUE = [
+    {"id": "ridge", "name": "Descriptor Ridge Regression", "category": "Traditional ML", "tasks": ["regression"],
+     "representation": "9 RDKit physicochemical descriptors", "status": "local_cpu_ready", "hardware": "CPU",
+     "license": "Built-in (NumPy/MIT)", "notes": "Fast linear baseline with exact descriptor feature attributions."},
+    {"id": "morgan_ridge", "name": "Morgan Substructure Ridge", "category": "Traditional ML", "tasks": ["regression"],
+     "representation": "256-bit folded Morgan FP + descriptors", "status": "local_cpu_ready", "hardware": "CPU",
+     "license": "Built-in (NumPy/RDKit)", "notes": "Captures pharmacophore substructure signals for target potency and solubility."},
+    {"id": "morgan_knn", "name": "Morgan Tanimoto k-NN", "category": "Traditional ML", "tasks": ["regression", "classification"],
+     "representation": "2048-bit Morgan radius-2 fingerprint", "status": "local_cpu_ready", "hardware": "CPU",
+     "license": "Built-in (RDKit)", "notes": "Similarity-weighted local neighbourhood predictor with natural domain bounds."},
+    {"id": "logistic_ridge", "name": "Descriptor Logistic Regression", "category": "Traditional ML", "tasks": ["classification"],
+     "representation": "9 RDKit physicochemical descriptors", "status": "local_cpu_ready", "hardware": "CPU",
+     "license": "Built-in (NumPy)", "notes": "Class-balanced L2 logistic baseline with ROC-AUC, PR-AUC, F1, and Brier calibration."},
+    {"id": "morgan_logistic", "name": "Morgan Substructure Logistic", "category": "Traditional ML", "tasks": ["classification"],
+     "representation": "256-bit folded Morgan FP + descriptors", "status": "local_cpu_ready", "hardware": "CPU",
+     "license": "Built-in (NumPy/RDKit)", "notes": "High-dimensional substructure classifier for toxicity, BBBP, BACE, and HIV."},
+    {"id": "neural_mlp", "name": "Descriptor + Morgan Neural MLP", "category": "Deep Learning", "tasks": ["regression", "classification"],
+     "representation": "265-dim standardized descriptors + folded Morgan FP", "status": "local_cpu_ready", "hardware": "CPU",
+     "license": "Built-in (NumPy)", "notes": "2-layer ReLU MLP trained with Adam and validation early stopping."},
+    {"id": "tree_ensembles", "name": "Random Forest / XGBoost / LightGBM", "category": "Ensemble Learning", "tasks": ["regression", "classification"],
+     "representation": "RDKit descriptors + Morgan/MACCS fingerprints", "status": "requires_external_adapter", "hardware": "CPU",
+     "license": "Apache-2.0 / MIT (adapter)", "notes": "Connect via NEXUS_SCIENTIFIC_ADAPTER_URL when gradient-boosted packages are deployed."},
+    {"id": "gnn_dmpnn", "name": "D-MPNN / GAT / GIN / AttentiveFP", "category": "Graph Neural Networks", "tasks": ["regression", "classification"],
+     "representation": "Molecular atom-bond graph", "status": "requires_external_adapter", "hardware": "GPU recommended",
+     "license": "MIT (Chemprop / PyG)", "notes": "Requires PyTorch Geometric or Chemprop adapter service with versioned checkpoints."},
+    {"id": "pretrained_transformers", "name": "ChemBERTa / MolFormer / Uni-Mol", "category": "Pretrained Molecular AI", "tasks": ["regression", "classification"],
+     "representation": "Canonical SMILES / 3D conformers", "status": "requires_external_adapter", "hardware": "GPU (8GB+ VRAM)",
+     "license": "MIT / Apache-2.0 (HuggingFace)", "notes": "Pretrained foundation checkpoints hosted via NEXUS_SCIENTIFIC_ADAPTER_URL."},
+    {"id": "autodock_vina", "name": "AutoDock Vina + Meeko", "category": "Structure-Based Docking", "tasks": ["docking"],
+     "representation": "Receptor PDBQT + 3D ETKDGv3 ligand PDBQT", "status": "requires_external_adapter", "hardware": "Linux CPU",
+     "license": "Apache-2.0", "notes": "Reference adapter provided at scripts/vina-adapter.py; requires Linux host with vina & meeko."},
+]
+
+
+@router.get("/models/catalogue")
+def model_catalogue(user: User = Depends(current_user)):
+    return {"items": MODEL_CATALOGUE}
+
+
 @router.get("/predictions")
 def predictions(project_id: str | None = None, molecule_id: str | None = None, property: str | None = None,
                 user: User = Depends(current_user), db: Session = Depends(get_db)):
