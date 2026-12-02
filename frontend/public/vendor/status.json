@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-01T23:59:41.383Z",
+  "assets": {
+    "3Dmol-min.js": "CONNECTED",
+    "RDKit_minimal.js": "CONNECTED",
+    "RDKit_minimal.wasm": "CONNECTED",
+    "smiles-drawer.min.js": "CONNECTED",
+    "space-grotesk.woff2": "CONNECTED",
+    "inter.woff2": "CONNECTED",
+    "ibm-plex-mono.woff2": "CONNECTED"
+  }
+}

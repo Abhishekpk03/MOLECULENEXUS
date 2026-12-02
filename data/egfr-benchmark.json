@@ -1,0 +1,37 @@
+{
+  "name": "EGFR Kinase Benchmark",
+  "version": "public-source-index-1.0",
+  "target": {
+    "name": "Epidermal growth factor receptor kinase domain",
+    "symbol": "EGFR",
+    "family": "Receptor tyrosine kinase",
+    "organism": "Homo sapiens",
+    "uniprot_id": "P00533",
+    "pdb_id": "1M17",
+    "source_url": "https://www.rcsb.org/structure/1M17"
+  },
+  "description": "A public oncology benchmark source manifest. Compound identities, structures and assay records require source retrieval and verification. Listed measurements are intentionally absent until imported.",
+  "sources": [
+    "https://pubchem.ncbi.nlm.nih.gov/",
+    "https://www.ebi.ac.uk/chembl/",
+    "https://www.bindingdb.org/",
+    "https://www.rcsb.org/structure/1M17"
+  ],
+  "ligands": [
+    {"registry_id": "MLX-001", "name": "Erlotinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Erlotinib"},
+    {"registry_id": "MLX-002", "name": "Gefitinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Gefitinib"},
+    {"registry_id": "MLX-003", "name": "Osimertinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Osimertinib"},
+    {"registry_id": "MLX-004", "name": "Lapatinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Lapatinib"},
+    {"registry_id": "MLX-005", "name": "Afatinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Afatinib"},
+    {"registry_id": "MLX-006", "name": "Dacomitinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Dacomitinib"},
+    {"registry_id": "MLX-007", "name": "Vandetanib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Vandetanib"},
+    {"registry_id": "MLX-008", "name": "Icotinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Icotinib"},
+    {"registry_id": "MLX-009", "name": "Neratinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Neratinib"},
+    {"registry_id": "MLX-010", "name": "Canertinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Canertinib"},
+    {"registry_id": "MLX-011", "name": "Pelitinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Pelitinib"},
+    {"registry_id": "MLX-012", "name": "Nazartinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Nazartinib"},
+    {"registry_id": "MLX-013", "name": "Rociletinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Rociletinib"},
+    {"registry_id": "MLX-014", "name": "Olmutinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Olmutinib"},
+    {"registry_id": "MLX-015", "name": "Lazertinib", "source_url": "https://pubchem.ncbi.nlm.nih.gov/compound/Lazertinib"}
+  ]
+}

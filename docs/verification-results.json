@@ -1,0 +1,807 @@
+{
+  "recorded_at": "2026-11-22T09:24:47.769412+00:00",
+  "profile": "offline development",
+  "backend": {
+    "passed": 62,
+    "skipped": 1,
+    "skip_reason": "RDKit unavailable"
+  },
+  "frontend": {
+    "passed": 31,
+    "typecheck": "passed",
+    "lint": "passed",
+    "production_build": "passed"
+  },
+  "browser_workflow": {
+    "routes": [
+      {
+        "route": "/dashboard",
+        "heading": "Research overview",
+        "path": "/dashboard",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/projects",
+        "heading": "Projects",
+        "path": "/projects",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/projects/37149dc0-0e6a-4665-999e-87ddf9299cbd",
+        "heading": "EGFR Kinase Benchmark",
+        "path": "/projects/37149dc0-0e6a-4665-999e-87ddf9299cbd",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/targets",
+        "heading": "Target registry",
+        "path": "/targets",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/targets/8e338b65-0d7f-49d9-8588-9317e2823fe6",
+        "heading": "EGFR \u00b7 target workspace",
+        "path": "/targets/8e338b65-0d7f-49d9-8588-9317e2823fe6",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/molecules",
+        "heading": "Molecular registry",
+        "path": "/molecules",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/molecules/c80c842c-4c64-4b37-aed1-ddd78f2ee0fa",
+        "heading": "Afatinib",
+        "path": "/molecules/c80c842c-4c64-4b37-aed1-ddd78f2ee0fa",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/design-studio",
+        "heading": "Design studio",
+        "path": "/design-studio",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/model-observatory",
+        "heading": "Model observatory",
+        "path": "/model-observatory",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/model-router",
+        "heading": "Model router",
+        "path": "/model-router",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/analysis",
+        "heading": "Analysis workspace",
+        "path": "/analysis",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/virtual-chemistry",
+        "heading": "Reaction workspace",
+        "path": "/virtual-chemistry",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/candidates",
+        "heading": "Candidate portfolio",
+        "path": "/candidates",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/experiments",
+        "heading": "Experiment queue",
+        "path": "/experiments",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/active-learning",
+        "heading": "Active learning",
+        "path": "/active-learning",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/feedback",
+        "heading": "Feedback loop",
+        "path": "/feedback",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/reports",
+        "heading": "Scientific reports",
+        "path": "/reports",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/governance",
+        "heading": "Governance",
+        "path": "/governance",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/settings",
+        "heading": "Settings",
+        "path": "/settings",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "baseline_created",
+          "approved_baseline": false
+        }
+      }
+    ],
+    "workflows": {
+      "project_id": "25750bf3-f32d-4481-b8d3-a0a0d3277ce9",
+      "molecule_id": "78e598f9-c2e2-4362-bb57-8487a9d1ad3d",
+      "candidate_approval": "passed",
+      "experiment_approval": "passed",
+      "result_qc": "passed",
+      "target_context": "passed",
+      "registry_filter": "passed",
+      "comparison": "passed",
+      "model_registration": "passed",
+      "dataset_registration": "passed",
+      "model_release_review": "passed",
+      "router": "passed",
+      "error_recovery": "passed",
+      "fixture_exclusion": "passed",
+      "report_snapshot": "passed",
+      "voice_confirmation": "passed",
+      "unavailable_job": "passed",
+      "audit_chain": "passed"
+    },
+    "error": null,
+    "login": {
+      "route": "/login",
+      "accessibility_violations": [],
+      "visual": {
+        "status": "baseline_created",
+        "approved_baseline": false
+      }
+    },
+    "login_responsive": {
+      "route": "/login",
+      "overflow": false,
+      "accessibility_violations": []
+    },
+    "responsive": [
+      {
+        "route": "/login",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/dashboard",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/projects",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/projects/37149dc0-0e6a-4665-999e-87ddf9299cbd",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/targets",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/targets/8e338b65-0d7f-49d9-8588-9317e2823fe6",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/molecules",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/molecules/c80c842c-4c64-4b37-aed1-ddd78f2ee0fa",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/design-studio",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/model-observatory",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/model-router",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/analysis",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/virtual-chemistry",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/candidates",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/experiments",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/active-learning",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/feedback",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/reports",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/governance",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/settings",
+        "overflow": false,
+        "accessibility_violations": []
+      }
+    ],
+    "runtime_exceptions": [],
+    "http_server_errors": []
+  },
+  "browser_visual": {
+    "routes": [
+      {
+        "route": "/dashboard",
+        "heading": "Research overview",
+        "path": "/dashboard",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/projects",
+        "heading": "Projects",
+        "path": "/projects",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 1.8055555555555555e-05,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/projects/8e169e67-d139-4f1c-858e-301f6c86ebf3",
+        "heading": "EGFR Kinase Benchmark",
+        "path": "/projects/8e169e67-d139-4f1c-858e-301f6c86ebf3",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/targets",
+        "heading": "Target registry",
+        "path": "/targets",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/targets/e0decebb-2283-4dee-a4f8-308fcb7ea5f0",
+        "heading": "EGFR \u00b7 target workspace",
+        "path": "/targets/e0decebb-2283-4dee-a4f8-308fcb7ea5f0",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/molecules",
+        "heading": "Molecular registry",
+        "path": "/molecules",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/molecules/60f5ede5-8aef-4216-b995-26cebedf818f",
+        "heading": "Afatinib",
+        "path": "/molecules/60f5ede5-8aef-4216-b995-26cebedf818f",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/design-studio",
+        "heading": "Design studio",
+        "path": "/design-studio",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/model-observatory",
+        "heading": "Model observatory",
+        "path": "/model-observatory",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/model-router",
+        "heading": "Model router",
+        "path": "/model-router",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/analysis",
+        "heading": "Analysis workspace",
+        "path": "/analysis",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/virtual-chemistry",
+        "heading": "Reaction workspace",
+        "path": "/virtual-chemistry",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/candidates",
+        "heading": "Candidate portfolio",
+        "path": "/candidates",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/experiments",
+        "heading": "Experiment queue",
+        "path": "/experiments",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/active-learning",
+        "heading": "Active learning",
+        "path": "/active-learning",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/feedback",
+        "heading": "Feedback loop",
+        "path": "/feedback",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/reports",
+        "heading": "Scientific reports",
+        "path": "/reports",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/governance",
+        "heading": "Governance",
+        "path": "/governance",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0017180555555555556,
+          "approved_baseline": false
+        }
+      },
+      {
+        "route": "/settings",
+        "heading": "Settings",
+        "path": "/settings",
+        "overflow": false,
+        "apiError": false,
+        "navLinks": 16,
+        "accessibility_violations": [],
+        "visual": {
+          "status": "passed",
+          "changed_pixel_fraction": 0.0,
+          "approved_baseline": false
+        }
+      }
+    ],
+    "workflows": null,
+    "error": null,
+    "login": {
+      "route": "/login",
+      "accessibility_violations": [],
+      "visual": {
+        "status": "passed",
+        "changed_pixel_fraction": 0.0,
+        "approved_baseline": false
+      }
+    },
+    "login_responsive": {
+      "route": "/login",
+      "overflow": false,
+      "accessibility_violations": []
+    },
+    "responsive": [
+      {
+        "route": "/login",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/dashboard",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/projects",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/projects/8e169e67-d139-4f1c-858e-301f6c86ebf3",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/targets",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/targets/e0decebb-2283-4dee-a4f8-308fcb7ea5f0",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/molecules",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/molecules/60f5ede5-8aef-4216-b995-26cebedf818f",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/design-studio",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/model-observatory",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/model-router",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/analysis",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/virtual-chemistry",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/candidates",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/experiments",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/active-learning",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/feedback",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/reports",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/governance",
+        "overflow": false,
+        "accessibility_violations": []
+      },
+      {
+        "route": "/settings",
+        "overflow": false,
+        "accessibility_violations": []
+      }
+    ],
+    "runtime_exceptions": [],
+    "http_server_errors": []
+  },
+  "deployment_verified": false,
+  "scientific_engines_verified": false,
+  "clean_workspace": {
+    "verified": true,
+    "projects": 1,
+    "source_manifest_records": 15,
+    "qa_candidates": 0,
+    "qa_experiments": 0,
+    "qa_jobs": 0,
+    "original_credentials_login": "passed",
+    "molecule_detail": "passed",
+    "audit_chain": "passed"
+  }
+}

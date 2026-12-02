@@ -1,0 +1,6 @@
+{
+  "ester_hydrolysis": ["Carboxylic ester hydrolysis", "[C:1](=[O:2])[O:3][C;X4:4]>>[C:1](=[O:2])[OH:3].[C:4]O"],
+  "ketone_reduction": ["Ketone to secondary alcohol", "[#6:1][CX3:2](=[OX1:3])[#6:4]>>[#6:1][CH:2]([OH:3])[#6:4]"],
+  "aldehyde_oxidation": ["Aldehyde to carboxylic acid", "[#6:1][CH:2](=[OX1:3])>>[#6:1][C:2](=[O:3])O"],
+  "primary_alcohol_oxidation": ["Primary alcohol to aldehyde", "[#6:1][CH2:2][OH:3]>>[#6:1][CH:2]=[O:3]"]
+}
